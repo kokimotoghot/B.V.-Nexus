@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Demo — App Mobile | B.V. Nexus</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  .ic{stroke:currentColor;fill:none;flex-shrink:0}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:linear-gradient(135deg,#1e1b4b,#312e81);min-height:100vh;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:24px;padding:30px 20px}
+  h1{color:#e0e7ff;font-size:1.3rem;font-weight:700;text-align:center}
+  .hint{color:#a5b4fc;font-size:.9rem;text-align:center}
+
+  /* Phone */
+  .phone{width:320px;height:640px;background:#0f172a;border-radius:40px;border:4px solid #334155;overflow:hidden;position:relative;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+  .notch{width:120px;height:24px;background:#334155;border-radius:0 0 14px 14px;position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:10}
+
+  /* Screens */
+  .screen{position:absolute;inset:0;padding:50px 24px 30px;opacity:0;transform:translateX(100%);transition:.45s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column}
+  .screen.active{opacity:1;transform:translateX(0)}
+  .screen.prev{opacity:0;transform:translateX(-100%)}
+
+  /* Screen 1: Login */
+  .login-logo{width:64px;height:64px;background:linear-gradient(135deg,#8b5cf6,#6366f1);border-radius:18px;margin:40px auto 20px;display:flex;align-items:center;justify-content:center;color:#fff}
+  .login-title{text-align:center;font-size:1.3rem;font-weight:800;color:#f1f5f9;margin-bottom:6px}
+  .login-sub{text-align:center;font-size:.85rem;color:#64748b;margin-bottom:30px}
+  .input-group{margin-bottom:14px}
+  .input-group label{display:block;font-size:.8rem;color:#94a3b8;margin-bottom:6px;font-weight:600}
+  .input-group input{width:100%;padding:12px 14px;background:#1e293b;border:1.5px solid #334155;border-radius:10px;color:#f1f5f9;font-size:.9rem;outline:none;transition:.2s}
+  .input-group input:focus{border-color:#8b5cf6}
+  .login-btn{width:100%;padding:14px;background:linear-gradient(135deg,#8b5cf6,#6366f1);color:#fff;border:none;border-radius:10px;font-size:1rem;font-weight:700;cursor:pointer;margin-top:8px;transition:.2s}
+  .login-btn:hover{opacity:.9;transform:translateY(-1px)}
+  .login-forgot{text-align:center;font-size:.8rem;color:#8b5cf6;margin-top:16px;cursor:pointer}
+
+  /* Screen 2: Home */
+  .home-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+  .home-greet{font-size:.8rem;color:#64748b}
+  .home-name{font-size:1.15rem;font-weight:800;color:#f1f5f9}
+  .home-avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#8b5cf6,#6366f1);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:.9rem}
+  .home-balance{background:linear-gradient(135deg,#8b5cf6,#6366f1);border-radius:16px;padding:20px;color:#fff;margin-bottom:20px}
+  .balance-label{font-size:.8rem;opacity:.85;margin-bottom:4px}
+  .balance-value{font-size:1.6rem;font-weight:800}
+  .balance-row{display:flex;justify-content:space-between;margin-top:14px;font-size:.8rem;opacity:.9}
+  .quick-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+  .qa-item{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer}
+  .qa-icon{width:44px;height:44px;border-radius:12px;background:#1e293b;display:flex;align-items:center;justify-content:center;transition:.2s}
+  .qa-item:hover .qa-icon{background:#334155;transform:translateY(-2px)}
+  .qa-label{font-size:.7rem;color:#94a3b8}
+  .section-title{font-size:.9rem;font-weight:700;color:#f1f5f9;margin-bottom:12px}
+  .transaction{display:flex;align-items:center;gap:12px;padding:12px;background:#1e293b;border-radius:12px;margin-bottom:8px}
+  .tx-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem}
+  .tx-info{flex:1}
+  .tx-name{font-size:.88rem;font-weight:600;color:#f1f5f9}
+  .tx-date{font-size:.75rem;color:#64748b}
+  .tx-amount{font-weight:700;font-size:.9rem}
+  .tx-plus{color:#4ade80}
+  .tx-minus{color:#f87171}
+
+  /* Screen 3: Perfil */
+  .profile-header{text-align:center;margin-bottom:24px}
+  .profile-avatar{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#8b5cf6,#6366f1);margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:800;color:#fff}
+  .profile-name{font-size:1.15rem;font-weight:800;color:#f1f5f9}
+  .profile-email{font-size:.85rem;color:#64748b;margin-top:4px}
+  .profile-menu{display:flex;flex-direction:column;gap:8px}
+  .menu-item{display:flex;align-items:center;gap:12px;padding:14px 16px;background:#1e293b;border-radius:12px;color:#e2e8f0;font-size:.9rem;cursor:pointer;transition:.2s}
+  .menu-item:hover{background:#334155;transform:translateX(4px)}
+  .menu-arrow{margin-left:auto;color:#64748b;display:flex;align-items:center}
+  .logout{margin-top:16px;padding:14px;background:rgba(248,113,113,.12);color:#f87171;border:none;border-radius:12px;font-size:.9rem;font-weight:600;cursor:pointer;text-align:center;width:100%}
+
+  /* Nav tabs */
+  .tab-bar{position:absolute;bottom:0;left:0;right:0;background:#1e293b;border-top:1px solid #334155;display:flex;padding:8px 0 12px;z-index:5}
+  .tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.65rem;color:#64748b;cursor:pointer;transition:.2s;padding:4px 0}
+  .tab.active{color:#8b5cf6}
+  .tab-icon{display:flex;align-items:center;justify-content:center}
+
+  /* Screen nav buttons */
+  .screen-nav{display:flex;gap:12px}
+  .screen-nav button{padding:12px 24px;background:rgba(255,255,255,.1);color:#e0e7ff;border:1px solid rgba(255,255,255,.2);border-radius:10px;font-size:.9rem;cursor:pointer;transition:.2s}
+  .screen-nav button:hover{background:rgba(255,255,255,.2)}
+</style>
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-card" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></symbol>
+  <symbol id="i-coins" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="M16.71 13.88l.7.71-2.82 2.82"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></symbol>
+</svg>
+
+<h1>App Financeiro — Demo Interativo</h1>
+<p class="hint">Use os botões ou a barra de navegação para trocar de tela</p>
+
+<div class="phone">
+  <div class="notch"></div>
+
+  <!-- Screen 1: Login -->
+  <div class="screen active" id="screen1">
+    <div class="login-logo"><svg class="ic" width="30" height="30"><use href="#i-card"/></svg></div>
+    <div class="login-title">Bem-vindo</div>
+    <div class="login-sub">Acesse sua conta para continuar</div>
+    <div class="input-group">
+      <label>E-mail</label>
+      <input type="email" placeholder="seu@email.com"/>
+    </div>
+    <div class="input-group">
+      <label>Senha</label>
+      <input type="password" placeholder="••••••••"/>
+    </div>
+    <button class="login-btn" onclick="showScreen(2)">Entrar</button>
+    <div class="login-forgot">Esqueceu a senha?</div>
+  </div>
+
+  <!-- Screen 2: Home -->
+  <div class="screen" id="screen2">
+    <div class="home-header">
+      <div>
+        <div class="home-greet">Bom dia,</div>
+        <div class="home-name">Maria Silva</div>
+      </div>
+      <div class="home-avatar">MS</div>
+    </div>
+
+    <div class="home-balance">
+      <div class="balance-label">Saldo disponível</div>
+      <div class="balance-value">R$ 12.450,80</div>
+      <div class="balance-row">
+        <span>↑ Receitas: R$ 8.200</span>
+        <span>↓ Despesas: R$ 3.150</span>
+      </div>
+    </div>
+
+    <div class="quick-actions">
+      <div class="qa-item"><div class="qa-icon"><svg class="ic" width="20" height="20"><use href="#i-send"/></svg></div><div class="qa-label">Enviar</div></div>
+      <div class="qa-item"><div class="qa-icon"><svg class="ic" width="20" height="20"><use href="#i-download"/></svg></div><div class="qa-label">Receber</div></div>
+      <div class="qa-item"><div class="qa-icon"><svg class="ic" width="20" height="20"><use href="#i-chart"/></svg></div><div class="qa-label">Extrato</div></div>
+      <div class="qa-item"><div class="qa-icon"><svg class="ic" width="20" height="20"><use href="#i-settings"/></svg></div><div class="qa-label">Ajustes</div></div>
+    </div>
+
+    <div class="section-title">Transações recentes</div>
+    <div class="transaction">
+      <div class="tx-icon" style="background:rgba(74,222,128,.15);color:#4ade80"><svg class="ic" width="18" height="18"><use href="#i-coins"/></svg></div>
+      <div class="tx-info"><div class="tx-name">Salário</div><div class="tx-date">Hoje, 09:00</div></div>
+      <div class="tx-amount tx-plus">+R$ 5.200</div>
+    </div>
+    <div class="transaction">
+      <div class="tx-icon" style="background:rgba(248,113,113,.15);color:#f87171"><svg class="ic" width="18" height="18"><use href="#i-cart"/></svg></div>
+      <div class="tx-info"><div class="tx-name">Supermercado</div><div class="tx-date">Ontem, 18:30</div></div>
+      <div class="tx-amount tx-minus">-R$ 342,90</div>
+    </div>
+    <div class="transaction">
+      <div class="tx-icon" style="background:rgba(96,165,250,.15);color:#60a5fa"><svg class="ic" width="18" height="18"><use href="#i-repeat"/></svg></div>
+      <div class="tx-info"><div class="tx-name">Pix recebido</div><div class="tx-date">Ontem, 14:15</div></div>
+      <div class="tx-amount tx-plus">+R$ 890,00</div>
+    </div>
+  </div>
+
+  <!-- Screen 3: Perfil -->
+  <div class="screen" id="screen3">
+    <div class="profile-header">
+      <div class="profile-avatar">MS</div>
+      <div class="profile-name">Maria Silva</div>
+      <div class="profile-email">maria@email.com</div>
+    </div>
+    <div class="profile-menu">
+      <div class="menu-item"><svg class="ic" width="18" height="18"><use href="#i-user"/></svg> Dados pessoais <span class="menu-arrow"><svg class="ic" width="16" height="16"><use href="#i-chevron"/></svg></span></div>
+      <div class="menu-item"><svg class="ic" width="18" height="18"><use href="#i-lock"/></svg> Segurança <span class="menu-arrow"><svg class="ic" width="16" height="16"><use href="#i-chevron"/></svg></span></div>
+      <div class="menu-item"><svg class="ic" width="18" height="18"><use href="#i-card"/></svg> Cartões <span class="menu-arrow"><svg class="ic" width="16" height="16"><use href="#i-chevron"/></svg></span></div>
+      <div class="menu-item"><svg class="ic" width="18" height="18"><use href="#i-bell"/></svg> Notificações <span class="menu-arrow"><svg class="ic" width="16" height="16"><use href="#i-chevron"/></svg></span></div>
+      <div class="menu-item"><svg class="ic" width="18" height="18"><use href="#i-help"/></svg> Ajuda <span class="menu-arrow"><svg class="ic" width="16" height="16"><use href="#i-chevron"/></svg></span></div>
+    </div>
+    <button class="logout">Sair da conta</button>
+  </div>
+
+  <!-- Tab Bar -->
+  <div class="tab-bar">
+    <div class="tab active" id="tab1" onclick="showScreen(1)">
+      <span class="tab-icon"><svg class="ic" width="19" height="19"><use href="#i-home"/></svg></span> Início
+    </div>
+    <div class="tab" id="tab2" onclick="showScreen(2)">
+      <span class="tab-icon"><svg class="ic" width="19" height="19"><use href="#i-wallet"/></svg></span> Carteira
+    </div>
+    <div class="tab" id="tab3" onclick="showScreen(3)">
+      <span class="tab-icon"><svg class="ic" width="19" height="19"><use href="#i-user"/></svg></span> Perfil
+    </div>
+  </div>
+</div>
+
+<div class="screen-nav">
+  <button onclick="showScreen(1)">← Login</button>
+  <button onclick="showScreen(2)">Home →</button>
+  <button onclick="showScreen(3)">Perfil →</button>
+</div>
+
+<script>
+function showScreen(n){
+  document.querySelectorAll('.screen').forEach((s,i)=>{
+    s.classList.remove('active','prev');
+    if(i+1 < n) s.classList.add('prev');
+    if(i+1 === n) s.classList.add('active');
+  });
+  document.querySelectorAll('.tab').forEach((t,i)=>{
+    t.classList.toggle('active', i+1 === n);
+  });
+}
+</script>
+</body>
+</html>

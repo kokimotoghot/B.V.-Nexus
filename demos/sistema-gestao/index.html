@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Demo — Sistema de Gestão | B.V. Nexus</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:#0f172a;color:#e2e8f0;display:flex;min-height:100vh}
+  a{text-decoration:none;color:inherit}
+
+  /* Sidebar */
+  .sidebar{width:240px;background:#1e293b;border-right:1px solid #334155;display:flex;flex-direction:column;position:fixed;height:100vh}
+  .sidebar-logo{padding:20px;font-size:1.2rem;font-weight:800;color:#60a5fa;border-bottom:1px solid #334155;display:flex;align-items:center;gap:9px}
+  .ic{stroke:currentColor;fill:none;flex-shrink:0}
+  .sidebar-nav{flex:1;padding:12px}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:8px;margin-bottom:4px;color:#94a3b8;font-size:.9rem;cursor:pointer;transition:.2s}
+  .nav-item:hover{background:#334155;color:#e2e8f0}
+  .nav-item.active{background:#2563eb;color:#fff}
+  .sidebar-footer{padding:16px;border-top:1px solid #334155;font-size:.8rem;color:#64748b}
+
+  /* Main */
+  .main{flex:1;margin-left:240px;padding:24px}
+  .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+  .topbar h1{font-size:1.4rem;font-weight:700}
+  .topbar-right{display:flex;gap:12px;align-items:center}
+  .search-box{background:#1e293b;border:1px solid #334155;padding:8px 16px;border-radius:8px;color:#e2e8f0;font-size:.9rem;width:220px;outline:none}
+  .avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#60a5fa);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem}
+
+  /* Cards métrica */
+  .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+  .metric{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:20px}
+  .metric-label{font-size:.8rem;color:#94a3b8;margin-bottom:8px}
+  .metric-value{font-size:1.6rem;font-weight:800}
+  .metric-change{font-size:.8rem;margin-top:6px}
+  .up{color:#4ade80}
+  .down{color:#f87171}
+
+  /* Charts */
+  .charts{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:24px}
+  .chart-card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:20px}
+  .chart-title{font-size:.95rem;font-weight:700;margin-bottom:16px}
+  .bar-chart{display:flex;align-items:flex-end;gap:8px;height:160px}
+  .bar-group{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px}
+  .bar{width:100%;border-radius:4px 4px 0 0;transition:.5s;min-height:4px}
+  .bar-label{font-size:.7rem;color:#64748b}
+  .donut-wrap{display:flex;flex-direction:column;align-items:center;gap:16px}
+  .donut{width:120px;height:120px;border-radius:50%;background:conic-gradient(#2563eb 0% 45%,#4ade80 45% 75%,#fbbf24 75% 90%,#f87171 90% 100%);display:flex;align-items:center;justify-content:center}
+  .donut-inner{width:80px;height:80px;background:#1e293b;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.2rem;font-weight:800}
+  .legend{display:flex;flex-direction:column;gap:6px;font-size:.8rem}
+  .legend-item{display:flex;align-items:center;gap:8px;color:#94a3b8}
+  .legend-dot{width:10px;height:10px;border-radius:50%}
+
+  /* Table */
+  .table-card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:20px}
+  .table-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+  .table-title{font-size:.95rem;font-weight:700}
+  .table-btn{background:#2563eb;color:#fff;border:none;padding:6px 14px;border-radius:6px;font-size:.8rem;cursor:pointer}
+  table{width:100%;border-collapse:collapse}
+  th{font-size:.75rem;color:#64748b;text-transform:uppercase;letter-spacing:.5px;padding:10px 12px;text-align:left;border-bottom:1px solid #334155}
+  td{padding:12px;font-size:.88rem;border-bottom:1px solid #1e293b}
+  tr:hover td{background:rgba(37,99,235,.05)}
+  .status{padding:4px 10px;border-radius:20px;font-size:.75rem;font-weight:600}
+  .status-ok{background:rgba(74,222,128,.15);color:#4ade80}
+  .status-pend{background:rgba(251,191,36,.15);color:#fbbf24}
+  .status-cancel{background:rgba(248,113,113,.15);color:#f87171}
+
+  @media(max-width:900px){
+    .sidebar{display:none}
+    .main{margin-left:0}
+    .metrics{grid-template-columns:repeat(2,1fr)}
+    .charts{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></symbol>
+  <symbol id="i-dollar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+</svg>
+
+<aside class="sidebar">
+  <div class="sidebar-logo"><svg class="ic" width="20" height="20"><use href="#i-grid"/></svg> GestãoPro</div>
+  <nav class="sidebar-nav">
+    <div class="nav-item active"><svg class="ic" width="17" height="17"><use href="#i-grid"/></svg> Dashboard</div>
+    <div class="nav-item"><svg class="ic" width="17" height="17"><use href="#i-cart"/></svg> Vendas</div>
+    <div class="nav-item"><svg class="ic" width="17" height="17"><use href="#i-users"/></svg> Clientes</div>
+    <div class="nav-item"><svg class="ic" width="17" height="17"><use href="#i-box"/></svg> Estoque</div>
+    <div class="nav-item"><svg class="ic" width="17" height="17"><use href="#i-dollar"/></svg> Financeiro</div>
+    <div class="nav-item"><svg class="ic" width="17" height="17"><use href="#i-settings"/></svg> Configurações</div>
+  </nav>
+  <div class="sidebar-footer">Demo por <strong>B.V. Nexus</strong></div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <h1>Dashboard</h1>
+    <div class="topbar-right">
+      <input class="search-box" type="text" placeholder="Buscar..." style="padding-left:38px;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E&quot;);background-repeat:no-repeat;background-position:14px center"/>
+      <div class="avatar">VN</div>
+    </div>
+  </div>
+
+  <div class="metrics">
+    <div class="metric">
+      <div class="metric-label">Faturamento Mensal</div>
+      <div class="metric-value" style="color:#60a5fa">R$ 48.5k</div>
+      <div class="metric-change up">↑ 12.5% vs mês anterior</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Vendas</div>
+      <div class="metric-value" style="color:#4ade80">342</div>
+      <div class="metric-change up">↑ 8.2% vs mês anterior</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Novos Clientes</div>
+      <div class="metric-value" style="color:#fbbf24">89</div>
+      <div class="metric-change up">↑ 15.3% vs mês anterior</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Ticket Médio</div>
+      <div class="metric-value" style="color:#f87171">R$ 141</div>
+      <div class="metric-change down">↓ 2.1% vs mês anterior</div>
+    </div>
+  </div>
+
+  <div class="charts">
+    <div class="chart-card">
+      <div class="chart-title">Vendas por Mês</div>
+      <div class="bar-chart">
+        <div class="bar-group"><div class="bar" style="height:45%;background:#2563eb"></div><div class="bar-label">Jan</div></div>
+        <div class="bar-group"><div class="bar" style="height:60%;background:#2563eb"></div><div class="bar-label">Fev</div></div>
+        <div class="bar-group"><div class="bar" style="height:50%;background:#2563eb"></div><div class="bar-label">Mar</div></div>
+        <div class="bar-group"><div class="bar" style="height:75%;background:#2563eb"></div><div class="bar-label">Abr</div></div>
+        <div class="bar-group"><div class="bar" style="height:65%;background:#2563eb"></div><div class="bar-label">Mai</div></div>
+        <div class="bar-group"><div class="bar" style="height:85%;background:#2563eb"></div><div class="bar-label">Jun</div></div>
+        <div class="bar-group"><div class="bar" style="height:90%;background:#60a5fa"></div><div class="bar-label">Jul</div></div>
+        <div class="bar-group"><div class="bar" style="height:70%;background:#2563eb"></div><div class="bar-label">Ago</div></div>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Distribuição de Vendas</div>
+      <div class="donut-wrap">
+        <div class="donut"><div class="donut-inner">342</div></div>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#2563eb"></div>Online — 45%</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#4ade80"></div>Loja — 30%</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#fbbf24"></div>Parceiros — 15%</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#f87171"></div>Outros — 10%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-header">
+      <div class="table-title">Últimas Vendas</div>
+      <button class="table-btn">Ver todas</button>
+    </div>
+    <table>
+      <thead>
+        <tr><th>Pedido</th><th>Cliente</th><th>Produto</th><th>Valor</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>#1024</td><td>Maria Silva</td><td>Plano Premium</td><td>R$ 299,90</td><td><span class="status status-ok">Concluído</span></td></tr>
+        <tr><td>#1023</td><td>João Santos</td><td>Consultoria</td><td>R$ 1.500,00</td><td><span class="status status-pend">Pendente</span></td></tr>
+        <tr><td>#1022</td><td>Ana Oliveira</td><td>Plano Básico</td><td>R$ 99,90</td><td><span class="status status-ok">Concluído</span></td></tr>
+        <tr><td>#1021</td><td>Pedro Costa</td><td>Plano Pro</td><td>R$ 499,90</td><td><span class="status status-cancel">Cancelado</span></td></tr>
+        <tr><td>#1020</td><td>Carla Lima</td><td>Plano Premium</td><td>R$ 299,90</td><td><span class="status status-ok">Concluído</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+
+</body>
+</html>
