@@ -215,6 +215,8 @@ html.intro-active .loader { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .intro { display: none; }
 }
+/* Celular/tablet: a intro é pulada (economia de CPU/GPU) */
+html.intro-off .intro { display: none; }
 
 /* =====================================================
    LUZ DO HERO (foco de luz seguindo o cursor)
@@ -810,6 +812,7 @@ html.tema-instantaneo *::after {
 
 .hero-visual { position: relative; }
 .tilt-card {
+  position: relative;
   border-radius: 12px;
   overflow: hidden;
   box-shadow: var(--shadow-lg);
@@ -1586,8 +1589,131 @@ html.tema-instantaneo *::after {
 }
 
 @media (max-width: 480px) {
-  .hero h1, .hero-title { font-size: 1.75rem; }
+  .hero h1, .hero-title { font-size: 1.75rem; min-height: 0; }
   .hero-actions { flex-direction: column; }
   .hero-actions .btn { width: 100%; }
-  .hero-stats { flex-direction: column; gap: 16px; align-items: center; }
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    width: 100%;
+  }
+  .stat { align-items: center; text-align: center; }
+  .stat-num { font-size: 1.25rem; }
+  .stat-label { font-size: 0.72rem; line-height: 1.35; }
+}
+
+/* =====================================================
+   CELULAR / TABLET / TOQUE
+   1) tira as decorações do hero de cima do texto
+   2) troca efeitos caros de GPU por equivalentes leves
+   ===================================================== */
+
+/* --- 1. Hero: decorações não competem mais com o texto --- */
+@media (max-width: 960px) {
+  /* Em coluna única a janela de código, o frame de UI e os anéis
+     caem em cima do título, do subtítulo e da imagem do hero. */
+  .hero-deco { display: none; }
+  /* A palavra gigante atrás do conteúdo também atrapalha a leitura
+     em coluna única (inclusive no celular deitado). */
+  .hero-word { display: none; }
+}
+
+/* --- 2. Desempenho em celular/tablet --- */
+@media (max-width: 768px), (pointer: coarse) {
+  /* backdrop-filter em seções inteiras é o maior custo de GPU no
+     celular: troca o vidro desfocado por um fundo quase opaco. */
+  .navbar, .nav-links, .section, .section-alt, .section-cta,
+  .footer, .send-toast, .badge, .code-window, .ui-frame {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .section { background: var(--glass-strong); }
+  .section-alt { background: var(--glass); }
+
+  /* Fundo fixo mais barato: menos blur e sem textura/código. */
+  .bg-blob { filter: blur(42px); }
+  .page-bg-texture, .bg-chars, .hero-light { display: none; }
+
+  /* will-change em excesso consome memória do aparelho. */
+  .bg-blob, .bg-grid, .bg-chars span, .hero-word span, .card-slot,
+  .tilt-card, .code-window, .ui-frame, .intro, .intro-char {
+    will-change: auto;
+  }
+
+  /* Efeitos que só fazem sentido com mouse. */
+  .cursor-dot, .cursor-ring { display: none; }
+}
+
+/* --- 3. Toque: sem hover, o overlay escondido não deve capturar o toque --- */
+@media (hover: none) {
+  .portfolio-overlay { display: none; }
+}
+
+/* =====================================================
+   POLIMENTO MOBILE (somente telas menores)
+   ===================================================== */
+@media (max-width: 768px) {
+  /* Menu: rola internamente em telas baixas (paisagem) */
+  .nav-links {
+    max-height: calc(100vh - 68px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /* Sem backdrop blur no celular, o vidro translúcido deixa o
+       conteúdo da página aparecer por trás das letras do menu. */
+    background: var(--bg);
+  }
+  /* Navbar sólida pelo mesmo motivo */
+  .navbar { background: var(--bg); }
+
+  /* Âncoras: a navbar fixa (68px) não pode cobrir o título da seção */
+  #sobre, #servicos, #processo, #portfolio, #faq, #contato {
+    scroll-margin-top: 84px;
+  }
+
+  /* Fundo não rola enquanto o menu está aberto */
+  body.menu-aberto { overflow: hidden; }
+
+  /* Imagens dos cards proporcionais em vez de altura fixa:
+     evita cortes estranhos em telas estreitas */
+  .service-img { height: auto; aspect-ratio: 16 / 9; }
+  .portfolio-img { height: auto; aspect-ratio: 16 / 10; }
+
+  /* Menos espaço entre cabeçalho da seção e conteúdo */
+  .section-head { margin-bottom: 44px; }
+
+  /* iOS dá zoom automático ao focar campos com fonte < 16px */
+  .floating-label input,
+  .floating-label textarea { font-size: 16px; }
+
+  /* Área segura de notch/barra inferior */
+  .send-toast {
+    right: 16px;
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+  .footer-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+  .service-body { padding: 22px; }
+  .portfolio-info { padding: 18px; }
+}
+
+/* Telas bem estreitas (ex.: 320px) */
+@media (max-width: 380px) {
+  .hero { padding: 92px 0 44px; }
+  .hero-title { font-size: clamp(1.45rem, 8vw, 1.75rem); }
+  .hero-sub { font-size: 1rem; }
+  .badge { font-size: 0.72rem; padding: 5px 12px; margin-bottom: 18px; }
+  .hero-actions { margin-bottom: 36px; }
+  .hero-stats { gap: 8px; }
+  .stat-label { font-size: 0.68rem; }
+  .section { padding: 52px 0; }
+  .section-head { margin-bottom: 36px; }
+  .contact-form { padding: 18px; }
+  .cta-grid { gap: 32px; }
+}
+
+/* Paisagem em celular: altura curta */
+@media (max-width: 960px) and (max-height: 500px) {
+  .hero { min-height: auto; padding: 88px 0 40px; }
+  .nav-links { max-height: calc(100vh - 68px); overflow-y: auto; }
 }

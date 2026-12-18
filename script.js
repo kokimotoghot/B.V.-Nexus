@@ -13,16 +13,24 @@ const introAtivo = document.documentElement.classList.contains("intro-active");
 // é lido por várias seções (cursor, tema, intro, GSAP).
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+// Celular/tablet (toque) ou janela estreita: desliga os efeitos
+// cinematográficos mais caros. GPUs de celular sofrem com blur,
+// backdrop-filter e dezenas de animações presas à rolagem.
+const leveMobile = window.matchMedia("(max-width: 768px), (pointer: coarse)").matches;
+
 // =====================================================
 // LOADER
 // =====================================================
 const loader = document.getElementById("loader");
+// No celular o loader some rápido: a espera de 1.8s só faz sentido
+// no desktop, onde a intro cinematográfica está tocando.
+const atrasoLoader = leveMobile ? 350 : 1800;
 window.addEventListener("load", () => {
   setTimeout(() => {
     loader.classList.add("done");
     // Com a intro ativa, a digitação do título começa no fim dela
     if (!introAtivo) revelarTitulo();
-  }, 1800);
+  }, atrasoLoader);
 });
 // Fallback caso o load demore
 setTimeout(() => {
@@ -30,7 +38,7 @@ setTimeout(() => {
     loader.classList.add("done");
     if (!introAtivo) revelarTitulo();
   }
-}, 3000);
+}, leveMobile ? 1200 : 3000);
 
 // =====================================================
 // CURSOR PERSONALIZADO
@@ -126,8 +134,8 @@ function aplicarTema(next) {
 themeToggle.addEventListener("click", (e) => {
   const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
 
-  // Movimento reduzido (ou GSAP indisponível): troca instantânea
-  if (reduceMotion.matches || !window.gsap || temaAnimando) {
+  // Movimento reduzido, celular ou GSAP indisponível: troca instantânea
+  if (reduceMotion.matches || leveMobile || !window.gsap || temaAnimando) {
     aplicarTema(next);
     return;
   }
@@ -172,13 +180,19 @@ themeToggle.addEventListener("click", (e) => {
 // =====================================================
 const navbar = document.getElementById("navbar");
 const scrollProgress = document.getElementById("scrollProgress");
+let scrollPendente = false;
 
 window.addEventListener("scroll", () => {
-  navbar.classList.toggle("scrolled", window.scrollY > 10);
+  if (scrollPendente) return;
+  scrollPendente = true;
+  requestAnimationFrame(() => {
+    navbar.classList.toggle("scrolled", window.scrollY > 10);
 
-  const scrollTop = document.documentElement.scrollTop;
-  const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-  scrollProgress.style.width = (scrollTop / scrollHeight) * 100 + "%";
+    const scrollTop = document.documentElement.scrollTop;
+    const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+    scrollProgress.style.width = (scrollTop / scrollHeight) * 100 + "%";
+    scrollPendente = false;
+  });
 }, { passive: true });
 
 // =====================================================
@@ -187,16 +201,39 @@ window.addEventListener("scroll", () => {
 const navToggle = document.getElementById("navToggle");
 const navLinks = document.getElementById("navLinks");
 
+function fecharMenu() {
+  navLinks.classList.remove("open");
+  navToggle.classList.remove("open");
+  navToggle.setAttribute("aria-expanded", "false");
+  document.body.classList.remove("menu-aberto");
+}
+
 navToggle.addEventListener("click", () => {
-  navLinks.classList.toggle("open");
-  navToggle.classList.toggle("open");
+  const abrir = !navLinks.classList.contains("open");
+  navLinks.classList.toggle("open", abrir);
+  navToggle.classList.toggle("open", abrir);
+  navToggle.setAttribute("aria-expanded", String(abrir));
+  // Trava a rolagem do fundo enquanto o menu está aberto
+  document.body.classList.toggle("menu-aberto", abrir);
 });
 
 navLinks.querySelectorAll("a").forEach((link) => {
-  link.addEventListener("click", () => {
-    navLinks.classList.remove("open");
-    navToggle.classList.remove("open");
-  });
+  link.addEventListener("click", fecharMenu);
+});
+
+// Fecha ao tocar fora do menu ou pressionar Esc
+document.addEventListener("click", (e) => {
+  if (!navLinks.classList.contains("open")) return;
+  if (navLinks.contains(e.target) || navToggle.contains(e.target)) return;
+  fecharMenu();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") fecharMenu();
+});
+
+// Fecha se a tela voltar ao layout de desktop (rotação/resize)
+window.matchMedia("(min-width: 769px)").addEventListener("change", (ev) => {
+  if (ev.matches) fecharMenu();
 });
 
 // =====================================================
@@ -253,7 +290,7 @@ animElements.forEach((el) => animObserver.observe(el));
 // velocidades diferentes. Desce = monta, sobe = desmonta.
 // Requer gsap + ScrollTrigger (assets/vendor/ locais).
 // =====================================================
-if (window.gsap && window.ScrollTrigger && !reduceMotion.matches) {
+if (window.gsap && window.ScrollTrigger && !reduceMotion.matches && !leveMobile) {
   gsap.registerPlugin(ScrollTrigger);
 
   // ---------------------------------------------------
@@ -600,7 +637,7 @@ function finalizarIntro() {
 }
 
 if (introEl) {
-  if (reduceMotion.matches || !window.gsap) {
+  if (reduceMotion.matches || !window.gsap || leveMobile) {
     finalizarIntro();
   } else {
     const introWord = document.getElementById("introWord");
@@ -693,8 +730,8 @@ function decifrar(el) {
   const original = el.dataset.text || el.textContent;
   el.dataset.text = original; // preserva o texto original (SEO/acessibilidade)
 
-  // Movimento reduzido: texto direto, sem embaralhar
-  if (reduceMotion.matches) {
+  // Movimento reduzido ou celular: texto direto, sem embaralhar
+  if (reduceMotion.matches || leveMobile) {
     el.textContent = original;
     return;
   }
@@ -919,8 +956,8 @@ if (heroEl && heroLight && !reduceMotion.matches) {
 const tiltCards = document.querySelectorAll(".tilt-card");
 
 tiltCards.forEach((card) => {
-  // Movimento reduzido: mantém a inclinação base do CSS, sem tilt no mouse
-  if (reduceMotion.matches) return;
+  // Movimento reduzido ou toque: mantém a inclinação base do CSS
+  if (reduceMotion.matches || leveMobile) return;
 
   // Base de cada tipo de card (usada também ao retirar o mouse)
   const profundo = card.classList.contains("portfolio-card");
