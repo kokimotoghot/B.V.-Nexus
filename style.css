@@ -1579,17 +1579,18 @@ html.tema-instantaneo *::after {
   .nav-links.open { transform: translateY(0); }
   .nav-links a { padding: 14px 6%; font-size: 1rem; border-bottom: 1px solid var(--border); }
   .nav-cta { margin: 14px 6% 0; text-align: center; }
-  .hero { padding: 100px 0 50px; min-height: auto; }
-  .hero-stats { gap: 24px; }
+  .hero { padding: 84px 0 44px; min-height: auto; }
+  .hero-stats { gap: 20px; }
   .process-grid { grid-template-columns: 1fr; }
-  .section { padding: 64px 0; }
+  .section { padding: 56px 0; }
   .footer-inner { flex-direction: column; text-align: center; }
   .footer-brand { justify-content: center; }
-  .contact-form { padding: 24px; }
+  .contact-form { padding: 20px; }
 }
 
 @media (max-width: 480px) {
-  .hero h1, .hero-title { font-size: 1.75rem; min-height: 0; }
+  .hero h1, .hero-title { font-size: 1.6rem; min-height: 0; }
+  .hero-sub { font-size: 0.95rem; }
   .hero-actions { flex-direction: column; }
   .hero-actions .btn { width: 100%; }
   .hero-stats {
@@ -1601,6 +1602,17 @@ html.tema-instantaneo *::after {
   .stat { align-items: center; text-align: center; }
   .stat-num { font-size: 1.25rem; }
   .stat-label { font-size: 0.72rem; line-height: 1.35; }
+  .eyebrow { font-size: 0.72rem; }
+  .section-head h2,
+  .about-content h2,
+  .cta-info h2 { font-size: 1.45rem; }
+  .section-head p,
+  .section-lead { font-size: 0.95rem; }
+  .service-body h3 { font-size: 1.1rem; }
+  .portfolio-info h3 { font-size: 1rem; }
+  .faq-item summary { padding: 16px 18px; font-size: 0.95rem; }
+  .faq-body > p { padding: 0 18px; font-size: 0.9rem; }
+  .footer-links { gap: 16px; }
 }
 
 /* =====================================================
@@ -1656,19 +1668,22 @@ html.tema-instantaneo *::after {
 @media (max-width: 768px) {
   /* Menu: rola internamente em telas baixas (paisagem) */
   .nav-links {
-    max-height: calc(100vh - 68px);
+    top: 60px;
+    max-height: calc(100vh - 60px);
     overflow-y: auto;
     overscroll-behavior: contain;
     /* Sem backdrop blur no celular, o vidro translúcido deixa o
        conteúdo da página aparecer por trás das letras do menu. */
     background: var(--bg);
   }
+  /* Navbar mais fina no celular */
+  .nav-inner { height: 60px; }
   /* Navbar sólida pelo mesmo motivo */
   .navbar { background: var(--bg); }
 
-  /* Âncoras: a navbar fixa (68px) não pode cobrir o título da seção */
+  /* Âncoras: a navbar fixa (60px) não pode cobrir o título da seção */
   #sobre, #servicos, #processo, #portfolio, #faq, #contato {
-    scroll-margin-top: 84px;
+    scroll-margin-top: 76px;
   }
 
   /* Fundo não rola enquanto o menu está aberto */
@@ -1680,7 +1695,22 @@ html.tema-instantaneo *::after {
   .portfolio-img { height: auto; aspect-ratio: 16 / 10; }
 
   /* Menos espaço entre cabeçalho da seção e conteúdo */
-  .section-head { margin-bottom: 44px; }
+  .section-head { margin-bottom: 32px; }
+
+  /* Componentes mais compactos para a largura do celular */
+  .hero-sub { font-size: 1rem; margin-bottom: 26px; }
+  .hero-actions { margin-bottom: 36px; }
+  .hero-stats { padding-top: 22px; }
+  .badge { font-size: 0.74rem; }
+  .btn-lg { padding: 12px 22px; font-size: 0.95rem; }
+  .services-grid { gap: 20px; }
+  .portfolio-grid { gap: 18px; }
+  .values-list { gap: 12px; }
+  .process-grid { gap: 16px; }
+  .process-step { padding: 24px 18px; }
+  .step-num { font-size: 1.6rem; margin-bottom: 10px; }
+  .contact-link { padding: 14px 16px; }
+  .form-row { margin-bottom: 18px; }
 
   /* iOS dá zoom automático ao focar campos com fonte < 16px */
   .floating-label input,
@@ -1693,27 +1723,27 @@ html.tema-instantaneo *::after {
   }
   .footer-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
 
-  .service-body { padding: 22px; }
+  .service-body { padding: 20px; }
   .portfolio-info { padding: 18px; }
 }
 
 /* Telas bem estreitas (ex.: 320px) */
 @media (max-width: 380px) {
-  .hero { padding: 92px 0 44px; }
-  .hero-title { font-size: clamp(1.45rem, 8vw, 1.75rem); }
-  .hero-sub { font-size: 1rem; }
-  .badge { font-size: 0.72rem; padding: 5px 12px; margin-bottom: 18px; }
-  .hero-actions { margin-bottom: 36px; }
+  .hero { padding: 80px 0 40px; }
+  .hero-title { font-size: clamp(1.35rem, 7.5vw, 1.6rem); }
+  .hero-sub { font-size: 0.95rem; }
+  .badge { font-size: 0.7rem; padding: 5px 12px; margin-bottom: 18px; }
+  .hero-actions { margin-bottom: 32px; }
   .hero-stats { gap: 8px; }
   .stat-label { font-size: 0.68rem; }
-  .section { padding: 52px 0; }
-  .section-head { margin-bottom: 36px; }
+  .section { padding: 48px 0; }
+  .section-head { margin-bottom: 28px; }
   .contact-form { padding: 18px; }
   .cta-grid { gap: 32px; }
 }
 
 /* Paisagem em celular: altura curta */
 @media (max-width: 960px) and (max-height: 500px) {
-  .hero { min-height: auto; padding: 88px 0 40px; }
-  .nav-links { max-height: calc(100vh - 68px); overflow-y: auto; }
+  .hero { min-height: auto; padding: 84px 0 40px; }
+  .nav-links { max-height: calc(100vh - 60px); overflow-y: auto; }
 }
